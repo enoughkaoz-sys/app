@@ -3,8 +3,11 @@ import { View, Text, StyleSheet, Linking } from 'react-native';
 import { theme } from '../../utils/theme';
 import { Button } from '../../components/Button';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function LoginScreen() {
+  const { t } = useLanguage();
+  
   const handleLogin = async () => {
     // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
     const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL;
@@ -22,39 +25,39 @@ export default function LoginScreen() {
           <View style={styles.logoCircle}>
             <Ionicons name="analytics" size={64} color={theme.colors.primary} />
           </View>
-          <Text style={styles.logoText}>SATIS</Text>
-          <Text style={styles.tagline}>Smart Analytics & Total Inventory Solutions</Text>
+          <Text style={styles.logoText}>{t('satisName')}</Text>
+          <Text style={styles.tagline}>{t('satisTagline')}</Text>
         </View>
 
         {/* Features */}
         <View style={styles.features}>
           <View style={styles.feature}>
             <Ionicons name="cube-outline" size={24} color={theme.colors.primary} />
-            <Text style={styles.featureText}>Inventory Management</Text>
+            <Text style={styles.featureText}>{t('features.inventory')}</Text>
           </View>
           <View style={styles.feature}>
             <Ionicons name="bar-chart-outline" size={24} color={theme.colors.primary} />
-            <Text style={styles.featureText}>KPI Analytics</Text>
+            <Text style={styles.featureText}>{t('features.kpi')}</Text>
           </View>
           <View style={styles.feature}>
             <Ionicons name="restaurant-outline" size={24} color={theme.colors.primary} />
-            <Text style={styles.featureText}>Recipe Management</Text>
+            <Text style={styles.featureText}>{t('features.recipes')}</Text>
           </View>
           <View style={styles.feature}>
             <Ionicons name="chatbubbles-outline" size={24} color={theme.colors.primary} />
-            <Text style={styles.featureText}>Real-time Chat</Text>
+            <Text style={styles.featureText}>{t('features.chat')}</Text>
           </View>
         </View>
 
         {/* Login Button */}
         <Button
-          title="Sign in with Google"
+          title={t('signInWithGoogle')}
           onPress={handleLogin}
           variant="primary"
           style={styles.button}
         />
 
-        <Text style={styles.footer}>Powered by SATIS Consultoria</Text>
+        <Text style={styles.footer}>{t('poweredBy')}</Text>
       </View>
     </View>
   );
