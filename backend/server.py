@@ -249,7 +249,11 @@ async def create_session(data: dict, response: Response):
     # Get full user data
     user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
     
-    return user
+    # Return user data WITH session_token for web clients
+    return {
+        **user,
+        "session_token": session_token
+    }
 
 @api_router.get("/auth/me")
 async def get_me(user: User = None, authorization: Optional[str] = Header(None), request: Request = None):

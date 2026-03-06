@@ -1,6 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import Constants from 'expo-constants';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface User {
   user_id: string;
@@ -15,40 +14,37 @@ interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  sessionToken: string | null;
   login: (sessionId: string) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-const SESSION_TOKEN_KEY = '@satis_session_token';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
 
   const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL;
 
   const checkAuth = useCallback(async () => {
     try {
-      console.log('[AuthContext] Checking auth...');
+      console.log('[AuthContext] Checking auth, token:', sessionToken ? 'exists' : 'none');
       
-      // Try to get session token from storage
-      const sessionToken = await AsyncStorage.getItem(SESSION_TOKEN_KEY);
-      console.log('[AuthContext] Session token from storage:', sessionToken ? 'exists' : 'none');
-      
-      const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-      };
-      
-      // If we have a token, send it in Authorization header
-      if (sessionToken) {
-        headers['Authorization'] = `Bearer ${sessionToken}`;
+      if (!sessionToken) {
+        console.log('[AuthContext] No session token, skipping check');
+        setUser(null);
+        setLoading(false);
+        return;
       }
       
       const response = await fetch(`${backendUrl}/api/auth/me`, {
         method: 'GET',
-        headers,
+        headers: {
+          'Authorization': `Bearer ${sessionToken}`,
+        },
         credentials: 'include',
       });
 
@@ -59,9 +55,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.log('[AuthContext] User authenticated:', userData.email);
         setUser(userData);
       } else {
-        console.log('[AuthContext] No valid session');
+        console.log('[AuthContext] Auth failed, clearing token');
         setUser(null);
-        await AsyncStorage.removeItem(SESSION_TOKEN_KEY);
+        setSessionToken(null);
       }
     } catch (error) {
       console.error('[AuthContext] Auth check error:', error);
@@ -69,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setLoading(false);
     }
-  }, [backendUrl]);
+  }, [backendUrl, sessionToken]);
 
   const login = async (sessionId: string) => {
     try {
@@ -89,21 +85,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (response.ok) {
         const userData = await response.json();
         console.log('[AuthContext] Login successful:', userData.email);
+        console.log('[AuthContext] Session token received:', userData.session_token ? 'yes' : 'no');
         
-        // Try to extract session token from response
-        // The backend sets it in cookie, but for web we might need to handle it differently
-        const setCookieHeader = response.headers.get('set-cookie');
-        if (setCookieHeader) {
-          const match = setCookieHeader.match(/session_token=([^;]+)/);
-          if (match) {
-            const token = match[1];
-            await AsyncStorage.setItem(SESSION_TOKEN_KEY, token);
-            console.log('[AuthContext] Session token saved to storage');
-          }
+        // Extract session_token from response
+        if (userData.session_token) {
+          setSessionToken(userData.session_token);
+          // Remove session_token from user object before setting
+          const { session_token, ...userWithoutToken } = userData;
+          setUser(userWithoutToken);
+        } else {
+          setUser(userData);
         }
-        
-        setUser(userData);
       } else {
+        const errorText = await response.text();
+        console.error('[AuthContext] Login failed:', errorText);
         throw new Error('Login failed');
       }
     } catch (error) {
@@ -115,24 +110,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = async () => {
     try {
       console.log('[AuthContext] Logging out...');
-      const sessionToken = await AsyncStorage.getItem(SESSION_TOKEN_KEY);
-      
-      const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-      };
       
       if (sessionToken) {
-        headers['Authorization'] = `Bearer ${sessionToken}`;
+        await fetch(`${backendUrl}/api/auth/logout`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${sessionToken}`,
+          },
+          credentials: 'include',
+        });
       }
       
-      await fetch(`${backendUrl}/api/auth/logout`, {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-      });
-      
       setUser(null);
-      await AsyncStorage.removeItem(SESSION_TOKEN_KEY);
+      setSessionToken(null);
       console.log('[AuthContext] Logout complete');
     } catch (error) {
       console.error('[AuthContext] Logout error:', error);
@@ -144,7 +134,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [checkAuth]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, checkAuth }}>
+    <AuthContext.Provider value={{ user, loading, sessionToken, login, logout, checkAuth }}>
       {children}
     </AuthContext.Provider>
   );
