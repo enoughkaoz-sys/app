@@ -11,8 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BarCodeScanner } from 'expo-barcode-scanner';
-import { Camera } from 'expo-camera';
+import { CameraView, Camera } from 'expo-camera';
 import { theme } from '../../utils/theme';
 import { GlassCard } from '../../components/GlassCard';
 import { Button } from '../../components/Button';
@@ -454,8 +453,11 @@ export default function InventoryScreen() {
             <Text style={styles.scannerText}>No access to camera</Text>
           )}
           {hasPermission && (
-            <BarCodeScanner
-              onBarCodeScanned={handleBarCodeScanned}
+            <CameraView
+              onBarcodeScanned={handleBarCodeScanned}
+              barcodeScannerSettings={{
+                barcodeTypes: ["qr", "ean13", "ean8", "upc_a", "upc_e", "code128", "code39"],
+              }}
               style={StyleSheet.absoluteFillObject}
             />
           )}
