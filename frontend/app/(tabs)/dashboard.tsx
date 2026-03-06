@@ -9,19 +9,21 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../utils/theme';
+import { theme, roseQuartzText } from '../../utils/theme';
 import { GlassCard } from '../../components/GlassCard';
+import { SatisIcon } from '../../components/SatisIcon';
+import { GlowText } from '../../components/GlowText';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Constants from 'expo-constants';
-import { LineChart, BarChart, PieChart } from 'react-native-gifted-charts';
 
 const { width } = Dimensions.get('window');
 
 export default function DashboardScreen() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<any>(null);
-  const [insights, setInsights] = useState<any>(null);
   const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL;
 
   const fetchData = async () => {
@@ -57,11 +59,14 @@ export default function DashboardScreen() {
           />
         }
       >
-        {/* Header */}
+        {/* Header with Logo */}
         <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Welcome back,</Text>
-            <Text style={styles.name}>{user?.name}</Text>
+          <View style={styles.headerLeft}>
+            <SatisIcon size={50} />
+            <View style={styles.headerText}>
+              <Text style={styles.greeting}>{t('welcomeBack')}</Text>
+              <GlowText style={styles.name}>{user?.name}</GlowText>
+            </View>
           </View>
           <TouchableOpacity onPress={logout} style={styles.logoutButton}>
             <Ionicons name="log-out-outline" size={24} color={theme.colors.primary} />
@@ -73,41 +78,41 @@ export default function DashboardScreen() {
           <GlassCard style={styles.statCard}>
             <Ionicons name="cube" size={32} color={theme.colors.primary} />
             <Text style={styles.statValue}>{summary?.products_count || 0}</Text>
-            <Text style={styles.statLabel}>Products</Text>
+            <Text style={styles.statLabel}>{t('products')}</Text>
           </GlassCard>
 
           <GlassCard style={styles.statCard}>
             <Ionicons name="restaurant" size={32} color={theme.colors.secondary} />
             <Text style={styles.statValue}>{summary?.recipes_count || 0}</Text>
-            <Text style={styles.statLabel}>Recipes</Text>
+            <Text style={styles.statLabel}>{t('recipes')}</Text>
           </GlassCard>
 
           <GlassCard style={styles.statCard}>
             <Ionicons name="alert-circle" size={32} color={theme.colors.warning} />
             <Text style={styles.statValue}>{summary?.low_stock_count || 0}</Text>
-            <Text style={styles.statLabel}>Low Stock</Text>
+            <Text style={styles.statLabel}>{t('lowStock')}</Text>
           </GlassCard>
 
           <GlassCard style={styles.statCard}>
             <Ionicons name="time" size={32} color={theme.colors.error} />
             <Text style={styles.statValue}>{summary?.expiring_soon_count || 0}</Text>
-            <Text style={styles.statLabel}>Expiring Soon</Text>
+            <Text style={styles.statLabel}>{t('expiringSoon')}</Text>
           </GlassCard>
         </View>
 
         {/* KPIs */}
         {summary?.latest_kpi && (
           <GlassCard style={styles.kpiCard}>
-            <Text style={styles.cardTitle}>Latest KPIs</Text>
+            <GlowText style={styles.cardTitle}>{t('latestKPIs')}</GlowText>
             <View style={styles.kpiRow}>
               <View style={styles.kpiItem}>
-                <Text style={styles.kpiLabel}>Revenue</Text>
+                <Text style={styles.kpiLabel}>{t('revenue')}</Text>
                 <Text style={styles.kpiValue}>
                   ${summary.latest_kpi.revenue?.toFixed(2) || '0.00'}
                 </Text>
               </View>
               <View style={styles.kpiItem}>
-                <Text style={styles.kpiLabel}>Costs</Text>
+                <Text style={styles.kpiLabel}>{t('costs')}</Text>
                 <Text style={styles.kpiValue}>
                   ${summary.latest_kpi.costs?.toFixed(2) || '0.00'}
                 </Text>
@@ -115,13 +120,13 @@ export default function DashboardScreen() {
             </View>
             <View style={styles.kpiRow}>
               <View style={styles.kpiItem}>
-                <Text style={styles.kpiLabel}>Avg Ticket</Text>
+                <Text style={styles.kpiLabel}>{t('avgTicket')}</Text>
                 <Text style={styles.kpiValue}>
                   ${summary.latest_kpi.average_ticket?.toFixed(2) || '0.00'}
                 </Text>
               </View>
               <View style={styles.kpiItem}>
-                <Text style={styles.kpiLabel}>Profit Margin</Text>
+                <Text style={styles.kpiLabel}>{t('profitMargin')}</Text>
                 <Text style={[styles.kpiValue, { color: theme.colors.success }]}>
                   {summary.latest_kpi.profit_margin?.toFixed(1) || '0.0'}%
                 </Text>
@@ -133,12 +138,12 @@ export default function DashboardScreen() {
         {/* Alerts */}
         {(summary?.low_stock_count > 0 || summary?.expiring_soon_count > 0) && (
           <GlassCard style={styles.alertCard}>
-            <Text style={styles.cardTitle}>Alerts</Text>
+            <GlowText style={styles.cardTitle}>{t('alerts')}</GlowText>
             {summary?.low_stock_count > 0 && (
               <View style={styles.alert}>
                 <Ionicons name="warning" size={20} color={theme.colors.warning} />
                 <Text style={styles.alertText}>
-                  {summary.low_stock_count} product(s) below minimum stock level
+                  {summary.low_stock_count} {t('productsLowStock')}
                 </Text>
               </View>
             )}
@@ -146,7 +151,7 @@ export default function DashboardScreen() {
               <View style={styles.alert}>
                 <Ionicons name="alert-circle" size={20} color={theme.colors.error} />
                 <Text style={styles.alertText}>
-                  {summary.expiring_soon_count} product(s) expiring within 7 days
+                  {summary.expiring_soon_count} {t('productsExpiring')}
                 </Text>
               </View>
             )}
@@ -155,11 +160,9 @@ export default function DashboardScreen() {
 
         {/* Company Info */}
         <GlassCard style={styles.companyCard}>
-          <Ionicons name="business" size={24} color={theme.colors.primary} />
-          <Text style={styles.companyName}>SATIS Consultoria</Text>
-          <Text style={styles.companyTagline}>
-            Smart Analytics & Total Inventory Solutions
-          </Text>
+          <SatisIcon size={60} />
+          <GlowText style={styles.companyName}>{t('satisName')}</GlowText>
+          <Text style={styles.companyTagline}>{t('satisTagline')}</Text>
         </GlassCard>
       </ScrollView>
     </View>
@@ -180,14 +183,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: theme.spacing.lg,
   },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  headerText: {
+    marginLeft: theme.spacing.md,
+    flex: 1,
+  },
   greeting: {
-    fontSize: theme.fontSize.md,
+    fontSize: theme.fontSize.sm,
     color: theme.colors.textSecondary,
   },
   name: {
-    fontSize: theme.fontSize.xl,
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
-    color: theme.colors.text,
     marginTop: theme.spacing.xs,
   },
   logoutButton: {
@@ -221,7 +232,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
-    color: theme.colors.text,
     marginBottom: theme.spacing.md,
   },
   kpiRow: {
@@ -265,10 +275,10 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xxl,
   },
   companyName: {
-    fontSize: theme.fontSize.lg,
+    fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
-    color: theme.colors.primary,
     marginTop: theme.spacing.sm,
+    letterSpacing: 2,
   },
   companyTagline: {
     fontSize: theme.fontSize.sm,

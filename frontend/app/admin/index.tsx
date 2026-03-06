@@ -12,11 +12,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme } from '../../utils/theme';
 import { GlassCard } from '../../components/GlassCard';
+import { SatisLogo } from '../../components/SatisLogo';
+import { GlowText } from '../../components/GlowText';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Constants from 'expo-constants';
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [clients, setClients] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
@@ -75,9 +79,12 @@ export default function AdminDashboard() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Admin Dashboard</Text>
-          <Text style={styles.name}>{user?.name}</Text>
+        <View style={styles.headerContent}>
+          <SatisLogo width={150} height={45} />
+          <View style={styles.headerInfo}>
+            <GlowText style={styles.greeting}>{t('adminDashboard')}</GlowText>
+            <Text style={styles.name}>{user?.name}</Text>
+          </View>
         </View>
         <TouchableOpacity onPress={logout} style={styles.logoutButton}>
           <Ionicons name="log-out-outline" size={24} color={theme.colors.primary} />
@@ -124,7 +131,7 @@ export default function AdminDashboard() {
 
         {/* Clients List */}
         <View style={styles.clientsSection}>
-          <Text style={styles.sectionTitle}>Clients</Text>
+          <GlowText style={styles.sectionTitle}>{t('clients')}</GlowText>
           {clients.map((client) => (
             <View key={client.user_id}>
               {renderClient({ item: client })}
@@ -134,13 +141,8 @@ export default function AdminDashboard() {
 
         {/* SATIS Branding */}
         <GlassCard style={styles.brandCard}>
-          <Ionicons name="analytics" size={48} color={theme.colors.primary} />
-          <Text style={styles.brandName}>SATIS</Text>
-          <Text style={styles.brandTagline}>Smart Analytics & Total Inventory Solutions</Text>
-          <Text style={styles.brandDescription}>
-            Empowering restaurants and bars with intelligent inventory management,
-            real-time analytics, and AI-powered insights.
-          </Text>
+          <SatisLogo width={180} height={54} />
+          <Text style={styles.brandDescription}>{t('satisDescription')}</Text>
         </GlassCard>
       </ScrollView>
     </View>

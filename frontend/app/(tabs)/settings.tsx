@@ -7,16 +7,16 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { theme } from '../../utils/theme';
 import { GlassCard } from '../../components/GlassCard';
+import { SatisIcon } from '../../components/SatisIcon';
+import { GlowText } from '../../components/GlowText';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function SettingsScreen() {
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-  const router = useRouter();
 
   const handleLanguageChange = async (lang: 'pt-BR' | 'en-US') => {
     await setLanguage(lang);
@@ -25,7 +25,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t('settings')}</Text>
+        <GlowText style={styles.headerTitle}>{t('settings')}</GlowText>
       </View>
 
       {/* User Info */}
@@ -48,7 +48,7 @@ export default function SettingsScreen() {
       <GlassCard style={styles.section}>
         <View style={styles.sectionHeader}>
           <Ionicons name="language" size={24} color={theme.colors.primary} />
-          <Text style={styles.sectionTitle}>{t('language')}</Text>
+          <GlowText style={styles.sectionTitle}>{t('language')}</GlowText>
         </View>
 
         <TouchableOpacity
@@ -87,8 +87,8 @@ export default function SettingsScreen() {
       {/* Company Info */}
       <GlassCard style={styles.section}>
         <View style={styles.companyInfo}>
-          <Ionicons name="analytics" size={48} color={theme.colors.primary} />
-          <Text style={styles.companyName}>{t('satisName')}</Text>
+          <SatisIcon size={80} />
+          <GlowText style={styles.companyName}>{t('satisName')}</GlowText>
           <Text style={styles.companyTagline}>{t('satisTagline')}</Text>
           <Text style={styles.companyDescription}>{t('satisDescription')}</Text>
         </View>
@@ -118,7 +118,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: theme.fontSize.xxl,
     fontWeight: 'bold',
-    color: theme.colors.text,
   },
   section: {
     margin: theme.spacing.md,
@@ -135,6 +134,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
   },
   userDetails: {
     flex: 1,
@@ -162,7 +163,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
-    color: theme.colors.text,
     marginLeft: theme.spacing.sm,
   },
   languageOption: {
@@ -200,7 +200,6 @@ const styles = StyleSheet.create({
   companyName: {
     fontSize: theme.fontSize.xxl,
     fontWeight: 'bold',
-    color: theme.colors.primary,
     marginTop: theme.spacing.md,
     letterSpacing: 2,
   },
