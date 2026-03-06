@@ -1,41 +1,58 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { theme } from '../../utils/theme';
 
 export default function CallbackScreen() {
   const router = useRouter();
   const { session_id } = useLocalSearchParams();
-  const { login, user } = useAuth();
+  const { login } = useAuth();
+  const { t } = useLanguage();
   const hasProcessed = useRef(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (hasProcessed.current) return;
+    // Wait for component to mount
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || hasProcessed.current) return;
     hasProcessed.current = true;
 
     const processSession = async () => {
+      // Small delay to ensure root layout is ready
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       if (session_id && typeof session_id === 'string') {
         try {
           await login(session_id);
-          // Navigate based on role
-          router.replace('/(tabs)');
+          // Navigate based on role with delay
+          setTimeout(() => {
+            router.replace('/(tabs)/dashboard');
+          }, 100);
         } catch (error) {
           console.error('Login error:', error);
-          router.replace('/(auth)/login');
+          setTimeout(() => {
+            router.replace('/(auth)/login');
+          }, 100);
         }
       } else {
-        router.replace('/(auth)/login');
+        setTimeout(() => {
+          router.replace('/(auth)/login');
+        }, 100);
       }
     };
 
     processSession();
-  }, [session_id]);
+  }, [session_id, mounted]);
 
   return (
     <View style={styles.container}>
       <ActivityIndicator size="large" color={theme.colors.primary} />
-      <Text style={styles.text}>Signing you in...</Text>
+      <Text style={styles.text}>{t('signingIn')}</Text>
     </View>
   );
 }
