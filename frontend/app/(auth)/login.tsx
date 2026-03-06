@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import { theme } from '../../utils/theme';
 import { Button } from '../../components/Button';
-import { Ionicons } from '@expo/vector-icons';
+import { SatisIcon } from '../../components/SatisIcon';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function LoginScreen() {
@@ -20,11 +20,9 @@ export default function LoginScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        {/* Logo */}
+        {/* Logo with SVG Icon */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Ionicons name="analytics" size={64} color={theme.colors.primary} />
-          </View>
+          <SatisIcon size={120} />
           <Text style={styles.logoText}>{t('satisName')}</Text>
           <Text style={styles.tagline}>{t('satisTagline')}</Text>
         </View>
@@ -77,17 +75,6 @@ const styles = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
     marginBottom: theme.spacing.xxl,
-  },
-  logoCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(247, 202, 201, 0.1)',
-    borderWidth: 2,
-    borderColor: theme.colors.glassBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: theme.spacing.md,
   },
   logoText: {
     fontSize: theme.fontSize.xxl + 8,
