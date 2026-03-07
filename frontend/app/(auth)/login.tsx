@@ -1,4 +1,5 @@
 import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import { theme } from '../../utils/theme';
 import { Button } from '../../components/Button';
